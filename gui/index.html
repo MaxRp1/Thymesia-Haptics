@@ -1,0 +1,110 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thymesia · Haptics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#132925,transparent 55%),#090f10;color:#e7efeb;font:15px system-ui;min-height:100vh;--mint:#76efc8;--edge:#29403c}main{width:min(970px,94%);margin:auto;padding:32px 0}header,.row,footer,label{display:flex;align-items:center;gap:12px}header,footer,label{justify-content:space-between}h1{font:36px Georgia;letter-spacing:4px;margin:8px 0}h1 i{font:italic 25px Georgia;letter-spacing:1px;color:var(--mint)}small,b,output{color:var(--mint)}small{letter-spacing:2px;font:12px monospace}p,aside,span{color:#a6bcb7;font-size:14px;line-height:1.55}button,input{color:inherit;font:inherit}button,input[type=text]{border:1px solid #38504b;border-radius:8px;background:#182625;padding:10px 15px;min-width:0}button{cursor:pointer;font-weight:550}button:hover{border-color:var(--mint)}button:disabled{opacity:.44;cursor:default}input[type=text]{flex:1;background:#0c1516;font:14px monospace}input{accent-color:var(--mint)}.primary{background:var(--mint);color:#09271e;padding:13px 22px}section,article{border:1px solid var(--edge);background:#101a1bec;border-radius:15px;padding:22px;margin:15px 0}nav{display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--edge);padding:18px;max-height:430px;overflow:auto}nav button{display:flex;align-items:center;justify-content:space-between;text-align:left;background:transparent;border-color:transparent;font-weight:400;padding:8px 10px}nav small{margin:10px 10px 5px}nav button.on{color:var(--mint);background:#193832;border-color:#326354}nav button:after{content:'';border-radius:10px;background:var(--mint);width:6px;height:6px}nav button.off:after{background:#60716d}article{display:grid;grid-template-columns:235px 1fr;padding:0;overflow:hidden}.panel{padding:25px;min-width:0}h2{font:27px Georgia;margin:0}input[type=range]{width:100%;margin:9px 0 17px}output{font:16px monospace}svg{width:124px;height:50px}label input{width:19px;height:19px}footer{flex-wrap:wrap}aside{margin-top:12px;overflow-wrap:anywhere}#msg{margin:10px 0;color:#ffda9e}#status{font-size:14px}hr{border:none;border-top:1px solid var(--edge);margin:16px 0}button.danger{color:#ffbeac}body.busy main{opacity:.65;pointer-events:none}dialog{max-width:min(480px,95vw);background:#142122;color:white;border:1px solid var(--edge);border-radius:14px;padding:25px}dialog::backdrop{background:#000a}[hidden]{display:none!important}
+@media(max-width:680px){article{display:block}nav{max-height:155px;border-bottom:1px solid var(--edge)}.row{flex-wrap:wrap}input[type=text]{flex-basis:100%}svg{display:none}.panel{padding:16px}h1{font-size:25px}section{padding:15px}}
+</style>
+<main><header><div><small>STEAM　 /　 WINDOWS</small><h1>THYMESIA <i>Haptics</i></h1></div>
+<svg viewBox="0 0 124 50" fill="none" stroke="#76efc8" stroke-width="2"><path d="M0 25H19L24 15L30 36L38 6L45 44L50 19L55 25H74L79 11L86 40L93 17L98 31L104 25H124"/></svg></header>
+<section><header><strong>Pasta do jogo</strong><b id="status">Procurando…</b></header><br>
+<div class="row"><input id="path" type="text" aria-label="Pasta do jogo" placeholder="Pasta que contém PlagueProject.exe"><button id="pick">Procurar</button><button id="check">Verificar</button></div>
+<aside id="hint"></aside></section>
+<div id="editor" hidden><header><strong>Perfil de vibração</strong><button id="reset">Voltar ao padrão</button></header>
+<article><nav id="events" aria-label="Eventos"></nav><div class="panel">
+<header><h2 id="title"></h2><label><span>Ativo</span><input id="active" type="checkbox"></label></header>
+<p id="desc"></p><div id="sliders"></div>
+<div class="row"><button id="test">▶　Testar pulso</button><span id="pad" role="status">Pressione um botão do controle.</span></div>
+</div></article>
+<footer><button class="danger" id="restore">Desfazer instalação</button><span id="dirty"></span><button class="primary" id="install">Instalar</button></footer></div>
+<p role="status" id="msg"></p>
+<section id="steam" hidden><strong>Opções de inicialização na Steam</strong><p>Guarde o comando anterior. Em Thymesia → Propriedades → Geral, cole esta linha e mantenha o Steam Input ligado para o DualShock 4.</p><div class="row"><input type="text" readonly id="command" aria-label="Comando Steam"><button id="copy">Copiar</button></div><aside id="backup"></aside></section>
+<aside>Ferramenta local • Feche o jogo antes de instalar ou restaurar. Mantenha o terminal aberto até a operação terminar.</aside></main>
+<dialog id="ask"><h2 id="question"></h2><p id="detail"></p><footer><button id="cancel">Cancelar</button><button class="primary" id="go">Confirmar</button></footer></dialog>
+<script>
+const $=id=>document.getElementById(id);
+let data,profile,selected='parry',busy=false;
+const names={sabre:'Sabre',garra:'Garra',garra_carregada:'Garra com roubo',pena:'Pena',parry:'Parry',dano_A:'Dano A',dano_B:'Dano B',dano_C:'Dano C',preparo:'Preparo',impacto:'Impacto',eco:'Eco'};
+function show(s){$('msg').textContent=s}
+function ready(ok){$('editor').hidden=!ok;$('steam').hidden=!ok||!data.installed}
+function edit(){
+ const [c,f]=profile,nav=$('events');nav.replaceChildren();
+ function group(name,keys){
+  const l=document.createElement('small');l.textContent=name;nav.append(l);
+  for(const k of keys){
+   let [g,stage]=k.split('.'),b=document.createElement('button'),off=(stage||k==='pena'?f:c).desativados;
+   b.textContent=names[stage||g];b.className=(selected===k?'on ':'')+(off.includes(k)||off.includes(g)||stage&&c.desativados.includes('execucao')?'off':'');
+   b.onclick=()=>{selected=k;edit()};nav.append(b);
+  }
+ }
+ group('COMBATE',Object.keys(names).slice(0,8));
+ for(let g of ['comum','chefe'])group(g==='comum'?'EXECUÇÃO':'CHEFE', ['preparo','impacto','eco'].map(s=>g+'.'+s));
+ const [g,stage]=selected.split('.'),obj=stage||g==='pena'?f:c, a=stage?f[g][stage]:obj[g];
+ $('title').textContent=(stage?(g==='chefe'?'Chefe · ':'Execução · '):'')+names[stage||g];
+ $('desc').textContent=stage?'O intervalo entre impacto e eco vale para esta sequência.'+(g==='chefe'?' Perfil experimental.':''):'Ajuste a força dos dois motores e o tempo do pulso.';
+ $('active').checked=!obj.desativados.includes(selected)&&!(stage&&(f.desativados.includes(g)||c.desativados.includes('execucao')));
+ $('active').onchange=()=>{
+  if(stage){
+   for(const h of ['comum','chefe'])if(f.desativados.includes(h)||c.desativados.includes('execucao')){
+    f.desativados=f.desativados.filter(x=>x!==h);
+    for(const phase of ['preparo','impacto','eco'])f.desativados.push(h+'.'+phase);
+   }
+   c.desativados=c.desativados.filter(x=>x!=='execucao');
+  }
+  obj.desativados=[...new Set(obj.desativados.filter(x=>x!==selected))];
+  if(!$('active').checked)obj.desativados.push(selected);edit();
+ };
+ function dirty(){$('dirty').textContent=JSON.stringify(profile)!==JSON.stringify(data.profile)?'Alterações pendentes':''}
+ dirty();$('sliders').replaceChildren();
+ function slider(title,target,key,lo,hi,factor=1){
+  const label=document.createElement('label'),input=document.createElement('input'),value=document.createElement('output');
+  label.textContent=title;label.append(value);input.id='range'+key;label.htmlFor=input.id;
+  input.type='range';input.min=lo;input.max=hi;input.value=Math.round(target[key]*factor);
+  const display=()=>value.textContent=input.value+(factor===1?' ms':'%'); display();
+  input.oninput=()=>{target[key]=Number(input.value)/factor;display();dirty()};
+  $('sliders').append(label,input);
+ }
+ slider('Motor pesado',a,0,0,100,100);slider('Motor leve',a,1,0,100,100);slider('Duração',a,2,15,stage?500:300);
+ if(stage)slider('Intervalo',f[g],'intervalo_ms',0,500);
+ $('test').disabled=!$('active').checked;
+ $('test').onclick=async()=>{
+  try{
+   const actuator=Array.from(navigator.getGamepads()).find(p=>p?.vibrationActuator)?.vibrationActuator;
+   if(!actuator)throw Error();
+   const result=await actuator.playEffect('dual-rumble',{duration:a[2],strongMagnitude:a[0],weakMagnitude:a[1]});
+   $('pad').textContent=result==='complete'?'Pulso enviado.':'Pulso interrompido.';
+  }catch{$('pad').textContent='Sem vibração no navegador. Tente USB no Edge ou Chrome.'}
+ };
+}
+async function run(action){
+ if(busy)return;
+ busy=true;document.body.classList.add('busy');document.querySelector('main').inert=true;
+ show(action==='install'?'Gerando e verificando os pacotes…':'Aguarde…');
+ try{
+  const r=await fetch('/api',{method:'POST',headers:{'X-Key':'__KEY__','Content-Type':'application/json'},body:JSON.stringify({action,path:$('path').value.trim(),profile})});
+  if(!r.ok)throw Error('Reabra o instalador pelo terminal.');
+  const res=await r.json();if(res.error)throw Error(res.error);
+  show('');if(res.cancel)return;
+  data=res;profile=structuredClone(data.profile);$('path').value=data.path;
+  $('status').textContent=data.changed?'Arquivos divergentes':data.installed?'Instalado pela GUI':'Jogo localizado';
+  $('hint').textContent=data.changed?'Operação bloqueada. Confira os arquivos e o backup.':data.installed?'O backup da primeira instalação será mantido.':data.existing?data.existing+' pacote(s) existente(s). A GUI guardará uma cópia antes de substituir.':'Pronto para gerar os três pacotes de vibração.';
+  $('install').textContent=data.installed?'Aplicar alterações':'Instalar Haptics';
+  $('install').disabled=$('restore').disabled=data.changed;$('restore').hidden=!data.installed;
+  $('command').value=data.command;$('backup').textContent='Backup local em '+data.backup;
+  ready(true);edit();
+  if(action==='restore')show('Estado anterior restaurado. Reponha as opções anteriores na Steam.');
+  if(action==='install')show('Pacotes e iniciador instalados. Confira o comando da Steam abaixo.');
+ }catch(e){
+  show(e.message);if(!['install','restore'].includes(action)){ready(false);$('status').textContent='Selecione a pasta'}
+ }finally{busy=false;document.body.classList.remove('busy');document.querySelector('main').inert=false}
+}
+$('path').oninput=()=>{ready(false);$('status').textContent='Verifique a pasta'};
+for(let act of ['pick','check'])$(act).onclick=()=>run(act);
+$('reset').onclick=()=>{profile=structuredClone(data.defaults);edit()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(data.command);$('copy').textContent='Copiado'}catch{$('command').select();show('Pressione Ctrl+C.')}};
+for(let act of ['install','restore'])$(act).onclick=()=>{
+ $('question').textContent=act==='restore'?'Voltar ao estado anterior?':'Aplicar este perfil?';
+ $('detail').textContent=act==='restore'?'A GUI vai repor os pacotes anteriores e remover seu iniciador. Restaure também o comando que usava na Steam.':'Com o jogo fechado, a GUI vai gerar e gravar três PAKs e um iniciador. Guarde o comando atual da Steam antes de trocá-lo.';
+ $('go').onclick=()=>{$('ask').close();run(act)};$('ask').showModal();
+};
+$('cancel').onclick=()=>$('ask').close();run('detect');
+</script></html>
