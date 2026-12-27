@@ -1,6 +1,8 @@
 """Read UE 4.27 Kismet tokens used in AttackTarget. Translate archive to VM addresses."""
-from .pak import Reader
+
 import struct
+
+from .pak import Reader
 
 
 class VM:
@@ -17,8 +19,11 @@ class VM:
             expr = self.expr()
             self.instructions[ip] = (expr, self.pc)
         assert expr == (83,)
-        assert all(t in self.instructions for t in self.dest), (self.pc, [
-            t for t in self.dest if t not in self.instructions], list(self.instructions)[-45:])
+        assert all(t in self.instructions for t in self.dest), (
+            self.pc,
+            [t for t in self.dest if t not in self.instructions],
+            list(self.instructions)[-45:],
+        )
 
     def take(self, n, vm=None):
         raw = self.r.read(n)
@@ -27,8 +32,7 @@ class VM:
         return raw
 
     def num(self, n=4, size=None):
-        return int.from_bytes(
-            self.take(n, size), 'little', signed=n == 4)
+        return int.from_bytes(self.take(n, size), "little", signed=n == 4)
 
     def prop(self):
         n = self.num(4, 0)
@@ -72,7 +76,7 @@ class VM:
                 seq.append(self.prop())
                 at = self.pc
                 seq.append(self.expr())
-                assert self.pc-at == skip, (pos, at, skip, self.pc-at)
+                assert self.pc - at == skip, (pos, at, skip, self.pc - at)
             elif op in (27, 28, 69, 70, 99, 104):
                 seq.append(self.name() if op in (27, 69) else self.num(4, 8))
                 if op == 99:
@@ -84,12 +88,17 @@ class VM:
                     seq.append(item)
             elif op == 41:
                 assert self.num(1) == 2 and self.num(1) == 31
-                seq.append(self.take(self.r.getvalue().index(
-                    bytes(1), self.r.tell())-self.r.tell()+1)[:-1].decode('ascii'))
+                seq.append(
+                    self.take(
+                        self.r.getvalue().index(bytes(1), self.r.tell())
+                        - self.r.tell()
+                        + 1
+                    )[:-1].decode("ascii")
+                )
             elif op == 29:
                 seq.append(self.num())
             elif op == 30:
-                seq.append(struct.unpack('<f', self.take(4))[0])
+                seq.append(struct.unpack("<f", self.take(4))[0])
             elif op == 32:
                 seq.append(self.num(4, 8))
             elif op == 33:
@@ -116,6 +125,8 @@ class VM:
                 seq.append(self.expr())
                 assert self.pc == stop
             else:
-                raise ValueError((pos, start, hex(op), self.r.getvalue()[pos:pos+20].hex()))
+                raise ValueError(
+                    (pos, start, hex(op), self.r.getvalue()[pos : pos + 20].hex())
+                )
         self.expressions[start] = (pos, self.pc, tuple(seq))
         return tuple(seq)
