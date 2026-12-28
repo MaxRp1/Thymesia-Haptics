@@ -1,6 +1,6 @@
 # Thymesia Haptics • Instalador local experimental
 
-Extraia o conteúdo do ZIP diretamente na raiz da cópia de Thymesia-Haptics, ao lado de build.py. Não extraia na Steam. Esta extensão precisa do código do repositório. Não inclui o jogo, pacotes, launcher compilado ou a tradução.
+A interface acompanha o código do repositório. Abra a pasta que contém Haptics.cmd e build.py fora da instalação da Steam. Os pacotes e o iniciador são gerados no seu computador.
 
 ## Como usar
 

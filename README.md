@@ -2,7 +2,7 @@
 
 [Português brasileiro](README.pt-BR.md)
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/) [![Windows](https://img.shields.io/badge/Windows-x64-0078D4)](docs/architecture.md) [![UE](https://img.shields.io/badge/UE-4.27-343434)](docs/architecture.md) [![Tests](https://img.shields.io/badge/tests-unittest-277A55)](.github/workflows/test.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/) [![Windows](https://img.shields.io/badge/Windows-x64-0078D4)](docs/architecture.md) [![UE](https://img.shields.io/badge/UE-4.27-343434)](docs/architecture.md) [![Tests](https://github.com/MaxRp1/Thymesia-Haptics/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MaxRp1/Thymesia-Haptics/actions/workflows/test.yml)
 
 **Combat feedback for Thymesia on PC.** The DualShock 4 worked in other games, yet most impacts in Thymesia were hard to feel. This project gives hits, deflections and finishers distinct tactile patterns.
 
@@ -19,7 +19,13 @@ The Python builder reads a local game archive and generates three override packa
 
 Finisher preparation follows the selected presentation. Damage triggers the main impact. The actor update schedules one echo without blocking gameplay. The common profile uses a 100 ms lead-in, 300 ms impact, 60 ms gap and 200 ms echo. The boss profile uses 140, 400, 75 and 280 ms respectively. **The boss route has simulation coverage only.**
 
-## Build and install
+## Graphical installer
+
+Close the game and run **Haptics.cmd** or `python haptics_gui.py` from this folder. The local interface is in Brazilian Portuguese. It requires Windows x64, Python 3.11+ and the .NET Framework 4.x x64 C# compiler. Check the detected folder, adjust the effects and choose **Instalar Haptics**. Save your old Steam launch options and paste the command shown by the installer.
+
+Use one installation method at a time. The GUI uses its own launcher folder. **Desfazer instalação** restores the previous packages. Restore your Steam launch options manually. See the [Portuguese guide](GUI.md) for backup details.
+
+## Manual installation
 
 Use Windows x64, a legitimate copy of the supported Steam release, Python 3.11+ without `-O` and the .NET Framework 4.x x64 C# compiler for the launcher. Python needs no external packages. Gameplay testing used a DualShock 4 over Bluetooth with Steam Input. The game supplies SDL2.
 
@@ -52,4 +58,4 @@ See [architecture](docs/architecture.md), [contributing](CONTRIBUTING.md), [chan
 
 ## Credits
 
-An independent maintainer project. OpenAI Codex assisted with analysis, programming, review and documentation. The maintainer directed the work and performed gameplay tests. Thymesia was developed by OverBorder Studio and published by Team17. This project is unofficial and has no endorsement from the rights holders. No final license has been selected.
+An independent maintainer project. OpenAI Codex assisted with analysis, programming, review and documentation. The maintainer directed the work and performed gameplay tests. Thymesia was developed by OverBorder Studio and published by Team17. This project is unofficial and has no endorsement from the rights holders. Original code is available under the [MIT license](LICENSE).

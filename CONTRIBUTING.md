@@ -6,4 +6,4 @@
 4. Distinguish simulation, local reconstruction and physical checks. Report what you actually tested. Document AI assistance and human review.
 5. Review `git diff --cached`. Exclude game resources, generated packages, saves, raw logs, controller profiles, credentials, identifiers and personal paths.
 
-Discuss contribution terms with the maintainer before submitting code while licensing remains undecided. Only submit material you are authorized to share.
+Original code contributions are covered by the [MIT license](LICENSE). Only submit material you are authorized to share.

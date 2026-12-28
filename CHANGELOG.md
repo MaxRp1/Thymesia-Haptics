@@ -4,7 +4,8 @@
 
 - Local-only reconstruction of the campaign patches. Clean build paths, synthetic CI tests and a source-only session launcher.
 - Three-stage finishers with separate boss settings, one-shot echo scheduling and ranged feather hit feedback.
-- Removed diagnostic window markers, installation helpers and user-specific bindings from this distribution.
+- Added an optional local installer with per-event controls, browser pulse preview and backup restoration.
+- Excluded diagnostic window markers and personal controller bindings.
 
 ## Earlier local milestones
 
