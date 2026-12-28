@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/) [![Windows](https://img.shields.io/badge/Windows-x64-0078D4)](docs/architecture.md) [![UE](https://img.shields.io/badge/UE-4.27-343434)](docs/architecture.md) [![Tests](https://img.shields.io/badge/tests-unittest-277A55)](.github/workflows/test.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/) [![Windows](https://img.shields.io/badge/Windows-x64-0078D4)](docs/architecture.md) [![UE](https://img.shields.io/badge/UE-4.27-343434)](docs/architecture.md) [![Testes](https://github.com/MaxRp1/Thymesia-Haptics/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MaxRp1/Thymesia-Haptics/actions/workflows/test.yml)
 
 Feedback tátil para **Thymesia no PC**, criado para distinguir golpes, deflexões e finalizações no DualShock 4. O projeto começou quando o controle funcionava em outros jogos, mas os impactos de Thymesia quase não eram percebidos.
 
@@ -19,7 +19,13 @@ O construtor Python lê o PAK local e produz três pacotes de substituição. O 
 
 O preparo acompanha a apresentação da finalização. O dano dispara o impacto e a atualização do personagem agenda o eco sem bloquear o jogo. O perfil comum usa 100 ms de preparo, impacto de 300 ms, intervalo de 60 ms e eco de 200 ms. O perfil de chefe usa 140, 400, 75 e 280 ms, respectivamente. **A rota de chefe só foi simulada.**
 
-## Construir e instalar
+## Instalação pela interface gráfica
+
+Com o jogo fechado, abra **Haptics.cmd** na raiz do projeto ou execute `python haptics_gui.py`. O instalador local em português requer Python 3.11+ e o compilador C# x64 do .NET Framework 4.x no Windows. Confira a pasta detectada, ajuste os efeitos e clique em **Instalar Haptics**. Guarde a opção anterior da Steam e copie o comando mostrado na interface.
+
+Veja o [guia de instalação e restauração](GUI.md). Escolha apenas um método. A GUI usa uma pasta de iniciador própria e restaura o estado anterior, inclusive os pacotes que já existiam.
+
+## Instalação manual
 
 Use Windows x64, edição Steam compatível, Python 3.11+ sem `-O` e o compilador C# x64 do .NET Framework 4.x para o iniciador. Não são necessários pacotes Python adicionais. O ambiente observado usou DualShock 4, Bluetooth e Steam Input. A DLL SDL2 vem com o jogo.
 
@@ -52,4 +58,4 @@ Leia [a arquitetura](docs/architecture.md), [o guia de contribuição](CONTRIBUT
 
 ## Créditos
 
-Projeto independente do mantenedor, com assistência do OpenAI Codex na análise, programação, revisão e documentação. O mantenedor dirigiu o trabalho e testou o jogo. Thymesia é um jogo da OverBorder Studio, publicado pela Team17. Este projeto não é oficial nem endossado pelos titulares. Nenhuma licença definitiva foi escolhida.
+Projeto independente do mantenedor, com assistência do OpenAI Codex na análise, programação, revisão e documentação. O mantenedor dirigiu o trabalho e testou o jogo. Thymesia é um jogo da OverBorder Studio, publicado pela Team17. Este projeto não é oficial nem endossado pelos titulares. O código próprio segue a [licença MIT](LICENSE).
